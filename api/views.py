@@ -1,6 +1,7 @@
 from django.db.models import ProtectedError
 from django.shortcuts import render, get_object_or_404
-from rest_framework import status
+from django.views import generic
+from rest_framework import status,generics,mixins
 from rest_framework.response import Response
 
 # Create your views here.
@@ -34,10 +35,6 @@ class MaisonApiView(APIView):
                 "error":"Impossible de supprimer"
             })
 
-
-
-
-
     def put(self,request):
         maison =get_object_or_404(MaisonD,id=request.data["id"])
         serializer =MaisonDSerializers(instance=maison,data=request.data)
@@ -47,19 +44,6 @@ class MaisonApiView(APIView):
 
         else:
             return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
-
-def put(request):
-    author =get_object_or_404(Author,id=request.data["id"])
-    serializer= AuthorSerializers(instance=author,data=request.data)
-    if serializer.is_valid():
-        serializer.save()
-        return Response(
-            {"message":"Auteur modifier avec succes"},
-            status=status.HTTP_201_CREATED
-
-        )
-    else:
-        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
 
 
 class AuthorApiView(APIView):
@@ -76,3 +60,52 @@ class AuthorApiView(APIView):
 
         else:
             return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+
+
+class CategorieAPiView(APIView):
+    def get(self,request):
+        categorie =Categorie.objects.all()
+        serializer =CategorieSerializers(categorie,many=True)
+        serializer.data.get('count')
+        return Response(serializer.data)
+        return Response(serializer.data)
+
+    def post(self,request):
+       serializer =CategorieSerializers(data=request.data)
+       if serializer.is_valid():
+           serializer.save()
+           return Response(serializer.data,status=status.HTTP_201_CREATED)
+       else:
+           return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+
+
+    def put(self,request):
+        categorie =get_object_or_404(Categorie,id=request.data["id"])
+        serializer =CategorieSerializers(instance=categorie,data=request.data)
+        if serializer.is_valid():
+            return Response(serializer.data,status=status.HTTP_201_CREATED)
+        else:
+            return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+
+
+    def delete(self,request):
+        categorie =get_object_or_404(Categorie,id=request.data["id"])
+        categorie.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+
+class BookAPiView(
+  generics.ListCreateAPIView,
+    generics.UpdateAPIView
+):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializers
+    def get_queryset(self):
+        return Book.objects.all()
+
+
+
+
+
+
