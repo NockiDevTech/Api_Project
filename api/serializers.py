@@ -39,8 +39,19 @@ class CategorieSerializers(serializers.ModelSerializer):
 
 class BookSerializers(serializers.ModelSerializer):
     author =AuthorSerializers(read_only=True)
+    author_id =serializers.PrimaryKeyRelatedField(
+        queryset=Author.objects.all(),
+        source='author',
+        write_only=True)
+    categorie =CategorieSerializers(read_only=True)
+    categorie_id =serializers.PrimaryKeyRelatedField(
+        queryset=Categorie.objects.all(),
+        source="categorie",
+        write_only=True
+    )
+
     class Meta:
         model =Book
         fields =[
-            "id","titre","author","maison","published"
+            "id","titre","author","maison","categorie","categorie_id","author_id","author","published"
         ]
